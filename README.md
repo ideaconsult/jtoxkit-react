@@ -44,6 +44,12 @@ Hosts own authentication and pass a bearer token with the `token` prop when prot
 resources are needed. The viewer never starts login or redirect flow and must also render
 without a token for public AMBIT data.
 
+A host whose token is refreshed while the page is open should pass `getToken` instead of
+`token`: a value read once is stale the moment the host rotates it, and the page keeps
+sending the dead one until it is reloaded. `getToken` is called on mount and every 60 s,
+and only a change is applied, so the data source is not rebuilt — and open tabs are not
+re-fetched — on a tick that changed nothing.
+
 When embedding in another Vite app, dedupe React so hooks share one instance:
 
 ```js
@@ -80,6 +86,7 @@ is known — it saves loading the other tabs.
 | `apiBase` | string | AMBIT base URL. Embedded hosts should pass this explicitly. |
 | `convertBase` | string | Optional ramanchada-api base for dose-response conversion (`/dataset/convert?format=effectarray`). |
 | `token` | string | Bearer token; host owns auth. Omit for public data. Standalone mode may read `?token=`, `sessionStorage`, or `postMessage`. |
+| `getToken` | () => string \| null \| '' | For a host whose token **rotates** (a Keycloak/session-backed site, a page left open): a getter is re-read every 60 s and only a change is applied, so the viewer never keeps a token the host has already replaced. Must be cheap; if it throws the viewer stays anonymous. Wins over `token` when both are given. |
 | `showDiagrams` | bool | Show structure images in the composition table. |
 | `columnConfig` | object | Study column config; accepts the existing jToxKit `config_study` object. |
 | `initialTab` | string | Top category to open first, for example `TOX`. |

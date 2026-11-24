@@ -59,8 +59,9 @@ function ViewerBody({ substanceUri, substanceId, initialTab, documentUuid, showH
   )
 }
 
-// Public component. Auth: `token` (when provided) is owned by the host; omitted ⇒
-// passive URL/sessionStorage/postMessage auth is used. Config props override package
+// Public component. Auth: `token` (when provided) is owned by the host; `getToken` is
+// the same for a host whose token rotates (see AuthContext); omitted ⇒ passive
+// URL/sessionStorage/postMessage auth is used. Config props override package
 // defaults. `source` injects a custom data source (defaults to the AMBIT REST adapter).
 //
 // Body props: `substanceUri` / `substanceId` say what to load; `initialTab` opens a
@@ -68,12 +69,12 @@ function ViewerBody({ substanceUri, substanceId, initialTab, documentUuid, showH
 // the study itself — the tab holding it is resolved by StudyViewer, so a host that only
 // knows the study id does not have to know its topcategory as well.
 export default function SubstanceStudyViewer({
-  token, apiBase, convertBase, showDiagrams, columnConfig, proxyFrom, proxyTo, source, ...body
+  token, getToken, apiBase, convertBase, showDiagrams, columnConfig, proxyFrom, proxyTo, source, ...body
 }) {
   const configValue = { apiBase, convertBase, showDiagrams, columnConfig, proxyFrom, proxyTo }
   return (
     <ViewerConfigProvider value={configValue}>
-      <AuthProvider token={token ?? undefined}>
+      <AuthProvider token={token ?? undefined} getToken={getToken}>
         <DataSourceProvider source={source}>
           <div className="jtoxkit-root">
             <ViewerBody {...body} />
